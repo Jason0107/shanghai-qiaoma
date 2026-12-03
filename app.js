@@ -1,40 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
 
-  /* ===================== Click Tracking ===================== */
-  const STORAGE_KEY = "qiaoma_tab_clicks";
-  const TAB_LABELS = {
-    "b-tiles":"牌面组成","b-winning":"胡牌条件","b-actions":"吃碰杠",
-    "b-flow":"一局流程","b-rules":"敲牌规则","b-scoring":"番型计分",
-    "b-discard":"基础出牌","b-quiz":"入门测验",
-    "i-building":"做牌攻略","i-efficiency":"听牌效率","i-strategy":"敲牌攻防",
-    "i-defense":"防守体系","i-reading":"读牌技巧","i-mistakes":"避坑指南","i-quiz":"进阶测验",
-    "m-ev":"EV决策","m-scoring":"花数最大化","m-position":"位置策略",
-    "m-tempo":"节奏控制","m-opponent":"对手识别","m-probability":"概率速查",
-    "m-reading":"高级读牌","m-replay":"牌谱复盘","m-quiz":"大师测验"
-  };
-  const TIER_LABELS = { beginner:"入门篇", intermediate:"进阶篇", master:"大师篇" };
-  const TIER_CSS = { beginner:"tier-beginner", intermediate:"tier-intermediate", master:"tier-master" };
-
-  function getClicks() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      return Object.fromEntries(Object.keys(TAB_LABELS)
-        .filter(id => Number.isSafeInteger(saved?.[id]) && saved[id] >= 0)
-        .map(id => [id, saved[id]]));
-    } catch {
-      return {};
-    }
-  }
-  function trackClick(tabId) {
-    try {
-      const clicks = getClicks();
-      clicks[tabId] = (clicks[tabId] || 0) + 1;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(clicks));
-    } catch {
-      // Some in-app browsers disable storage.
-    }
-  }
-
   /* ===================== Tier Switching ===================== */
   const tierBtns = document.querySelectorAll(".tier-btn");
   const tierContents = document.querySelectorAll(".tier-content");
@@ -77,7 +42,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      trackClick(btn.dataset.tab);
       const tierId = btn.closest(".tier-content").id.slice(5);
       location.hash = `${tierId}/${btn.dataset.tab}`;
     });
@@ -821,64 +785,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   window.addEventListener('resize', updateGuideOffset);
 
-  /* ===================== Stats Panel ===================== */
-  const statsOverlay = document.getElementById("stats-overlay");
-  const statsBody = document.getElementById("stats-body");
-
-  function renderStats() {
-    const clicks = getClicks();
-    const maxVal = Math.max(1, ...Object.values(clicks));
-    const tiers = [
-      { id: "beginner", tabs: ["b-tiles","b-winning","b-actions","b-flow","b-rules","b-scoring","b-discard","b-quiz"] },
-      { id: "intermediate", tabs: ["i-building","i-efficiency","i-strategy","i-defense","i-reading","i-mistakes","i-quiz"] },
-      { id: "master", tabs: ["m-ev","m-scoring","m-position","m-tempo","m-opponent","m-probability","m-reading","m-replay","m-quiz"] }
-    ];
-    let total = Object.values(clicks).reduce((a, b) => a + b, 0);
-    let html = `<p style="font-size:.9rem;margin-bottom:1rem;">总 Tab 点击次数：<strong>${total}</strong></p>`;
-    tiers.forEach(t => {
-      html += `<div class="stats-tier-title">${TIER_LABELS[t.id]}</div>`;
-      t.tabs.forEach(tabId => {
-        const count = clicks[tabId] || 0;
-        const pct = (count / maxVal * 100).toFixed(1);
-        html += `<div class="stats-row">
-          <span class="stats-label">${TAB_LABELS[tabId] || tabId}</span>
-          <div class="stats-bar-wrap"><div class="stats-bar ${TIER_CSS[t.id]}" style="width:${pct}%"></div></div>
-          <span class="stats-count">${count}</span>
-        </div>`;
-      });
-    });
-    statsBody.innerHTML = html;
-  }
-
-  function openStats(e) {
-    if (e) e.preventDefault();
-    renderStats();
-    statsOverlay.style.display = "flex";
-  }
-  function closeStats() { statsOverlay.style.display = "none"; }
-
-  document.getElementById("stats-close").addEventListener("click", closeStats);
-  statsOverlay.addEventListener("click", (e) => { if (e.target === statsOverlay) closeStats(); });
-
-  const adminRow = document.querySelector(".footer-admin");
-  const statsTrigger = document.querySelector(".footer-stats-trigger");
-  if (statsTrigger) statsTrigger.addEventListener("click", openStats);
-
-  /* Ctrl+Shift+S (or Cmd+Shift+S) toggles admin stats row */
-  document.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "s") {
-      e.preventDefault();
-      if (!adminRow) return;
-      const visible = adminRow.style.display !== "none";
-      adminRow.style.display = visible ? "none" : "block";
-    }
-  });
-
-  if (new URLSearchParams(location.search).has("stats")) {
-    if (adminRow) adminRow.style.display = "block";
-    openStats();
-  }
-
   /* ===================== Home and Guide Routes ===================== */
   const homeView = document.getElementById("home-view");
   const guideView = document.getElementById("guide-view");
@@ -894,8 +800,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const [section, detail] = route.split("/");
     const cardRoute = route.match(/^nav-(([bim])-[a-z]+)-\d+$/);
     const tierId = cardRoute ? tierByPrefix[cardRoute[2]] : section;
-    const isChapter = Object.keys(TIER_LABELS).includes(tierId);
-    const page = isChapter || section === "learn" ? "learn" : section === "rules" ? "rules" : "practice";
+    const chapterTier = [...tierContents].find(tier => tier.id === `tier-${tierId}`);
+    const page = chapterTier || section === "learn" ? "learn" : section === "rules" ? "rules" : "practice";
     const rulesOpen = page === "rules";
     homeView.hidden = page === "learn";
     guideView.hidden = page !== "learn";
@@ -910,10 +816,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (page === "learn") {
-      const tier = document.getElementById(`tier-${isChapter ? tierId : "beginner"}`);
-      activateChapter(tier, cardRoute ? cardRoute[1] : isChapter ? detail : "b-flow");
+      const tier = chapterTier || document.getElementById("tier-beginner");
+      activateChapter(tier, cardRoute ? cardRoute[1] : chapterTier ? detail : "b-flow");
       const card = cardRoute && document.getElementById(route);
-      const heading = isChapter ? (card || tier.querySelector(".tab-content.active")).querySelector("h2") : document.getElementById("learn");
+      const heading = chapterTier ? (card || tier.querySelector(".tab-content.active")).querySelector("h2") : document.getElementById("learn");
       if (moveFocus && heading) {
         heading.setAttribute("tabindex", "-1");
         heading.focus({ preventScroll: true });

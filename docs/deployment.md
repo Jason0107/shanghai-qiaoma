@@ -55,13 +55,11 @@ npx wrangler pages deploy . --project-name shanghai-qiaoma --branch main
 - 如果 token 泄露，立即在上述页面删除并重新生成
 - 新 token 需更新到 GitHub Secrets：`gh secret set CLOUDFLARE_API_TOKEN`
 
-## 快捷键
+## 网站流量统计
 
-| 快捷键 | 功能 |
-|--------|------|
-| `Ctrl+Shift+S`（Mac 上 `Cmd+Shift+S`） | 显示/隐藏管理员统计行（访问量、访客数、内容热度统计入口） |
+在 Cloudflare 后台的 **Web Analytics** 中选择 `shanghai-qiaoma.pages.dev`，查看访问、页面浏览和流量来源。报表需要登录有权限的 Cloudflare 账号。
 
-也可以通过 URL 参数 `?stats` 直接打开统计面板。
+统计设置在 **Workers & Pages → shanghai-qiaoma → Metrics → Web Analytics**。启用后，Cloudflare Pages 会在下一次部署时自动加上统计脚本。[Cloudflare Pages 统计指南](https://developers.cloudflare.com/pages/how-to/web-analytics/)
 
 ## 相关链接
 
