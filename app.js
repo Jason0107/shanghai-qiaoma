@@ -16,77 +16,70 @@ document.addEventListener("DOMContentLoaded", () => {
   const TIER_CSS = { beginner:"tier-beginner", intermediate:"tier-intermediate", master:"tier-master" };
 
   function getClicks() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
-    catch { return {}; }
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      return Object.fromEntries(Object.keys(TAB_LABELS)
+        .filter(id => Number.isSafeInteger(saved?.[id]) && saved[id] >= 0)
+        .map(id => [id, saved[id]]));
+    } catch {
+      return {};
+    }
   }
   function trackClick(tabId) {
-    const clicks = getClicks();
-    clicks[tabId] = (clicks[tabId] || 0) + 1;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(clicks));
-  }
-  function currentTierId() {
-    const active = document.querySelector(".tier-btn.active");
-    return active ? active.dataset.tier : "beginner";
-  }
-  function currentTabId() {
-    const tier = document.querySelector(".tier-content.active");
-    if (!tier) return null;
-    const active = tier.querySelector(".tab-btn.active");
-    return active ? active.dataset.tab : null;
-  }
-  function updateHash(skipHistory) {
-    const hash = "#" + currentTierId() + "/" + (currentTabId() || "");
-    if (skipHistory) history.replaceState(null, "", hash);
-    else history.replaceState(null, "", hash);
+    try {
+      const clicks = getClicks();
+      clicks[tabId] = (clicks[tabId] || 0) + 1;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(clicks));
+    } catch {
+      // Some in-app browsers disable storage.
+    }
   }
 
   /* ===================== Tier Switching ===================== */
   const tierBtns = document.querySelectorAll(".tier-btn");
   const tierContents = document.querySelectorAll(".tier-content");
 
-  function activateTier(target, scroll) {
-    tierBtns.forEach(b => b.classList.remove("active"));
-    tierContents.forEach(c => c.classList.remove("active"));
-    const btn = document.querySelector(`.tier-btn[data-tier="${target}"]`);
-    if (btn) btn.classList.add("active");
-    const el = document.getElementById("tier-" + target);
-    if (el) el.classList.add("active");
-
-    const firstTab = document.querySelector("#tier-" + target + " .tab-btn");
-    if (firstTab && !document.querySelector("#tier-" + target + " .tab-btn.active")) {
-      activateTab(firstTab.dataset.tab, target, false);
-    } else {
-      buildSidebar();
-    }
-    updateHash();
-    if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
+  function selectedTab(tier) {
+    return (tier.querySelector(".tab-btn.active") || tier.querySelector(".tab-btn")).dataset.tab;
   }
 
   tierBtns.forEach(btn => {
-    btn.addEventListener("click", () => activateTier(btn.dataset.tier, true));
+    btn.addEventListener("click", () => {
+      const tier = btn.dataset.tier;
+      location.hash = `${tier}/${selectedTab(document.getElementById(`tier-${tier}`))}`;
+    });
   });
 
-  /* ===================== Tab Switching (within tiers) ===================== */
-  function activateTab(tabId, tierId, doTrack) {
-    const tierEl = document.getElementById("tier-" + tierId);
-    if (!tierEl) return;
-    tierEl.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    tierEl.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
-    const tabBtn = tierEl.querySelector(`.tab-btn[data-tab="${tabId}"]`);
-    if (tabBtn) tabBtn.classList.add("active");
-    const section = document.getElementById("tab-" + tabId);
-    if (section) section.classList.add("active");
+  function activateChapter(tier, requestedTab) {
+    const tierId = tier.id.slice(5);
+    const tabs = [...tier.querySelectorAll(".tab-btn")];
+    const tabId = tabs.some(btn => btn.dataset.tab === requestedTab) ? requestedTab : selectedTab(tier);
+    tierBtns.forEach(btn => {
+      const active = btn.dataset.tier === tierId;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active);
+    });
+    tierContents.forEach(el => el.classList.toggle("active", el === tier));
+    tabs.forEach(btn => {
+      const active = btn.dataset.tab === tabId;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active);
+    });
+    tier.querySelectorAll(".tab-content").forEach(el => el.classList.toggle("active", el.id === `tab-${tabId}`));
+
+    const nav = tier.querySelector(".tab-nav");
+    const activeTabButton = nav.querySelector(".active");
+    nav.scrollLeft += activeTabButton.getBoundingClientRect().left - nav.getBoundingClientRect().left -
+      (nav.clientWidth - activeTabButton.offsetWidth) / 2;
     buildSidebar();
-    updateHash();
-    if (doTrack) trackClick(tabId);
+    updateGuideOffset();
   }
 
-  document.querySelectorAll(".tab-nav").forEach(nav => {
-    nav.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const tierId = btn.closest(".tier-content").id.replace("tier-", "");
-        activateTab(btn.dataset.tab, tierId, true);
-      });
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      trackClick(btn.dataset.tab);
+      const tierId = btn.closest(".tier-content").id.slice(5);
+      location.hash = `${tierId}/${btn.dataset.tab}`;
     });
   });
 
@@ -130,6 +123,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       title: "场景三：前期整理",
+      quick: { id: "early-discard", title: "开局先打哪张？", chapter: "beginner/b-discard" },
       difficulty: 1,
       scenario:
         "第3轮，没人碰吃敲。你要清理孤张：<br>" +
@@ -186,7 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
       difficulty: 2,
       scenario:
         "第8轮，你已经敲了，手中有四张 <span class='tile tong'>七筒</span>，且按桌规允许在不改变听口时暗杠。下家碰了2副、也已敲。该开杠吗？",
-      options: ["A. 开杠 — 多算番", "B. 不开杠 — 补牌可能摸危险牌", "C. 暗杠看不到", "D. 看牌面"],
+      options: ["A. 开杠 — 多算花", "B. 不开杠 — 补牌可能摸危险牌", "C. 暗杠看不到", "D. 看牌面"],
       correct: 1,
       explanation:
         "<strong>正确答案：B. 暂不开杠</strong><br><br>" +
@@ -209,6 +203,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       title: "场景九：安全牌优先级",
+      quick: { id: "two-ready", title: "两家都敲了，打哪张？", chapter: "intermediate/i-defense" },
       difficulty: 2,
       scenario:
         "第16轮，下家和对面都已敲。你纯防守。下家敲后摸切了 <span class='tile tiao'>三条</span>；两家敲后都摸切过 <span class='tile tong'>一筒</span>。手里可打：<br>" +
@@ -222,6 +217,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       title: "场景十：敲家摸切怎么用",
+      quick: { id: "defend", title: "对家敲了，先打哪张？", chapter: "intermediate/i-defense", choices: [0, 1] },
       difficulty: 2,
       scenario:
         "第13轮，对面已敲（碰两副万子做万子清/混一色）。敲后摸切了 <span class='tile tiao'>四条</span> 和 <span class='tile tong'>八筒</span>。<br>你有 <span class='tile tiao'>四条</span> 和 <span class='tile wan'>五万</span>，打哪张？",
@@ -230,7 +226,7 @@ document.addEventListener("DOMContentLoaded", () => {
       explanation:
         "<strong>正确答案：B. 打四条</strong><br><br>" +
         "对面做万子 → 五万极危险。<br>" +
-        "四条是敲家摸切出来的 → 他不需要 = 安全。<br>" +
+        "四条是这位敲家敲后摸切的，对他有直接的安全依据。若还有其他敲家，要分别核对。<br>" +
         "核心：善用敲家摸切的牌作为安全牌来源。"
     },
     {
@@ -260,6 +256,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       title: "场景十二：搭子取舍",
+      quick: { id: "shapes", title: "搭子太多，先拆哪组？", chapter: "intermediate/i-efficiency" },
       difficulty: 1,
       scenario:
         "第5轮，搭子太多要拆：<br>A) <span class='tile wan'>一二万</span>(边张) B) <span class='tile tiao'>五六条</span>(两面) C) <span class='tile tong'>三五筒</span>(嵌张) D) <span class='tile wan'>四四万</span>(对子)",
@@ -268,11 +265,12 @@ document.addEventListener("DOMContentLoaded", () => {
       explanation:
         "<strong>正确答案：A. 拆一二万</strong><br><br>" +
         "12 边张与 35 嵌张在当前都只有一种直接进张、最多 4 张；但 35 位于中部，摸到相邻牌后更容易改造成两面搭，后续改良空间通常更大。<br>" +
-        "五六条是两面搭 → 绝不拆！<br>" +
+        "本题没有额外信息显示五六条的有效牌明显变少，因此优先保留这个两面搭。<br>" +
         "原则：两面搭优先保留；边张和嵌张同为单种进张时，再比较位置、已知张数和改良空间。"
     },
     {
       title: "场景十三：听牌形状选择",
+      quick: { id: "wide-wait", title: "这手牌，你选哪个听口？", chapter: "intermediate/i-efficiency", choices: [0, 1] },
       difficulty: 2,
       scenario:
         "第10轮，你可以选：<br>" +
@@ -282,7 +280,7 @@ document.addEventListener("DOMContentLoaded", () => {
       correct: 0,
       explanation:
         "<strong>正确答案：A. 两面听</strong><br><br>" +
-        "两面听可胡8张，单骑最多3张。<br>" +
+        "按题面给出的听口，两面最多还剩 8 张，单骑最多 3 张；实战要扣除已知牌。<br>" +
         "敲后摸啥打啥，听口宽就是最大优势。<br>" +
         "原则：通常优先有效待牌更多的听口；若番数、已知张数或场面风险差异很大，再综合比较。"
     },
@@ -345,9 +343,10 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       title: "场景十八：计分快算",
+      quick: { id: "scoring", title: "这把自摸，能赢几分？", chapter: "nav-b-scoring-2" },
       difficulty: 2,
       scenario:
-        "你自摸了！混一色(1番)、3朵花、明杠1个(1花)、固定底分折作1花。<br>结算花数？基础分？总赢？",
+        "你自摸了。混一色 1 番、有 3 朵花、1 个数牌明杠（1 花），固定底分折作 1 花。没有其他番或封顶。<br>结算几花？单份几分？总共几分？",
       options: ["A. 5花，基础分10，赢30", "B. 5花，5，赢15", "C. 4花，8，赢24", "D. 6花，12，赢36"],
       correct: 0,
       explanation:
@@ -373,7 +372,7 @@ document.addEventListener("DOMContentLoaded", () => {
       difficulty: 3,
       scenario:
         "第13轮，你差1张听牌(预计两面听)。下家刚敲了(做条子清一色)。<br>你有 <span class='tile tiao'>五条</span>(生张中间张)和 <span class='tile tong'>二筒</span>(出过2张)。<br>打五条可听牌，打二筒继续等。",
-      options: ["A. 打五条听牌", "B. 打二筒安全牌", "C. 五条没问题", "D. 都不打"],
+      options: ["A. 打五条听牌", "B. 先打相对稳妥的二筒", "C. 五条没问题", "D. 都不打"],
       correct: 1,
       explanation:
         "<strong>正确答案：B. 打二筒</strong><br><br>" +
@@ -407,9 +406,10 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       title: "场景二十三：一花能不能点炮胡？",
+      quick: { id: "one-flower", title: "这一张，能胡吗？", chapter: "beginner/b-scoring", choices: [0, 1] },
       difficulty: 1,
       scenario:
-        "你已经敲牌，手牌完成后只有1花（不计固定底分）。下家打出你的胡牌张。你能胡吗？",
+        "你已经敲过牌，这手只有 1 花（不计固定底分）。下家打出你等的牌。",
       options: ["A. 能，已经敲了就能胡", "B. 不能，只能等自摸", "C. 能，底分可以凑成两花", "D. 看是不是门清"],
       correct: 1,
       explanation:
@@ -418,6 +418,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       title: "场景二十四：一花能不能抢杠？",
+      quick: { id: "rob-kong", title: "只有一花，能抢杠吗？", chapter: "beginner/b-scoring", choices: [0, 1] },
       difficulty: 1,
       scenario:
         "你已经敲牌，只有1花（不计固定底分），正听 <span class='tile tong'>五筒</span>。别人碰出的五筒准备加杠，你能抢杠胡吗？",
@@ -429,6 +430,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     {
       title: "场景二十五：一炮多响怎么付？",
+      quick: { id: "multiple-winners", title: "一炮多响，怎么付？", chapter: "nav-b-scoring-2" },
       difficulty: 1,
       scenario:
         "你打出一张牌，上家和对家都已敲、都达到两花门槛，并同时宣布胡牌。按本站规则怎么结算？",
@@ -439,6 +441,124 @@ document.addEventListener("DOMContentLoaded", () => {
         "本站允许一炮多响。每位胡家分别按自己的花数、番数和辣子上限计算，放炮者分别向每位合法胡牌者支付一份。"
     }
   ];
+
+  /* ===================== Three-question Challenge ===================== */
+  // Pack IDs are part of shared URLs. Add new packs without reordering existing packs' questions.
+  const challengePacks = {
+    table: ["one-flower", "early-discard", "defend"],
+    patterns: ["rob-kong", "shapes", "two-ready"],
+    scoring: ["multiple-winners", "scoring", "wide-wait"]
+  };
+  const packIds = Object.keys(challengePacks);
+  const quickQuestions = new Map(quizzes.filter(q => q.quick).map(q => [q.quick.id, q]));
+  const challenge = document.getElementById("challenge");
+  const challengeBody = document.getElementById("challenge-body");
+  const challengeProgress = document.getElementById("challenge-progress");
+  const challengeSteps = document.querySelectorAll("#challenge-steps span");
+  let challengeState = { packId: packIds[0], index: 0, correct: 0 };
+
+  function showChallengeStep() {
+    const heading = challengeBody.querySelector("h3");
+    heading.focus({ preventScroll: true });
+    const headerHeight = document.querySelector(".site-header").offsetHeight;
+    if (challenge.getBoundingClientRect().top < headerHeight || heading.getBoundingClientRect().bottom > window.innerHeight) {
+      challenge.scrollIntoView();
+    }
+  }
+
+  function renderChallenge() {
+    const { packId, index, correct } = challengeState;
+    const questions = challengePacks[packId];
+    const total = questions.length;
+    const finished = index === total;
+    challengeProgress.textContent = finished ? `${total} 题已完成` : `第 ${index + 1} / ${total} 题`;
+    challengeSteps.forEach((step, i) => {
+      step.classList.toggle("is-complete", i < index);
+      step.classList.toggle("is-current", i === index);
+    });
+
+    if (finished) {
+      const nextPackId = packIds[(packIds.indexOf(packId) + 1) % packIds.length];
+      const shareUrl = new URL(location.pathname, location.origin);
+      shareUrl.hash = `challenge/${packId}`;
+      challengeBody.innerHTML = `
+        <h3 class="challenge-title" tabindex="-1">这轮打完了</h3>
+        <p class="challenge-result-score" aria-label="答对 ${correct} 题，共 ${total} 题">${correct} / ${total}</p>
+        <div class="challenge-actions">
+          <button class="challenge-button" type="button" data-another-pack>再来三题</button>
+          <button class="challenge-button secondary" type="button" data-copy-pack>复制挑战链接</button>
+        </div>
+        <p class="challenge-share" role="status"></p>
+        <label class="challenge-share" hidden>长按复制挑战链接<input readonly type="url"></label>`;
+      challengeBody.querySelector("[data-another-pack]").addEventListener("click", () => {
+        location.hash = `challenge/${nextPackId}`;
+      });
+      const status = challengeBody.querySelector('[role="status"]');
+      const inputLabel = challengeBody.querySelector("label");
+      const input = inputLabel.querySelector("input");
+      input.value = shareUrl.href;
+      challengeBody.querySelector("[data-copy-pack]").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(input.value);
+          status.textContent = "同一组题的链接已复制。";
+          inputLabel.hidden = true;
+        } catch {
+          status.textContent = "可手动复制下面的链接。";
+          inputLabel.hidden = false;
+          input.focus();
+          input.select();
+        }
+      });
+      return;
+    }
+
+    const question = quickQuestions.get(questions[index]);
+    const choices = question.quick.choices || question.options.map((_, i) => i);
+    const choiceButtons = choices.map(i => {
+      const option = question.options[i];
+      return `<button class="challenge-choice" type="button" data-choice="${i}">
+        <span class="choice-letter" aria-hidden="true">${option[0]}</span><span>${option.replace(/^[A-D]\.\s*/, "")}</span>
+      </button>`;
+    }).join("");
+    challengeBody.innerHTML = `
+      <h3 id="challenge-question" class="challenge-title" tabindex="-1">${question.quick.title}</h3>
+      <div class="challenge-scenario">${question.scenario}</div>
+      <div class="challenge-options${choices.length === 2 ? " is-pair" : ""}" role="group" aria-labelledby="challenge-question">${choiceButtons}</div>
+      <div class="challenge-feedback" tabindex="-1" hidden>
+        <strong class="challenge-verdict"></strong>${question.explanation}
+      </div>
+      <div class="challenge-actions" hidden>
+        <button class="challenge-button" type="button" data-next-question>${index + 1 === total ? "看结果" : "下一题 →"}</button>
+        <a href="#${question.quick.chapter}">看相关打法 →</a>
+      </div>`;
+    transformTiles(challengeBody);
+
+    const options = challengeBody.querySelectorAll(".challenge-choice");
+    const feedback = challengeBody.querySelector(".challenge-feedback");
+    const actions = challengeBody.querySelector(".challenge-actions");
+    options.forEach(option => {
+      option.addEventListener("click", () => {
+        const isCorrect = Number(option.dataset.choice) === question.correct;
+        if (isCorrect) challengeState.correct++;
+        options.forEach(btn => {
+          btn.disabled = true;
+          btn.classList.toggle("correct", Number(btn.dataset.choice) === question.correct);
+        });
+        option.classList.toggle("wrong", !isCorrect);
+        feedback.querySelector(".challenge-verdict").textContent = isCorrect ? "答对了" : "这题答错了";
+        feedback.hidden = false;
+        actions.hidden = false;
+        feedback.focus({ preventScroll: true });
+      });
+    });
+    actions.querySelector("[data-next-question]").addEventListener("click", () => {
+      challengeState.index++;
+      renderChallenge();
+      showChallengeStep();
+    });
+  }
+
+  renderChallenge();
 
   /* ===================== Per-Tier Quiz State ===================== */
   const tierQuizConfig = {
@@ -491,12 +611,21 @@ document.addEventListener("DOMContentLoaded", () => {
               state.correct >= state.answered * 0.8 ? "很棒！继续学习下一阶段内容。" :
               "还需努力，建议回看本阶段教学内容。"}
           </p>
-          <button class="btn-primary" style="margin-top:1rem;" onclick="location.reload()">重新开始</button>
+          <button class="btn-primary" style="margin-top:1rem;" type="button" data-restart-quiz>重新开始</button>
         </div>`;
-      if (nextBtn) nextBtn.style.display = "none";
+      nextBtn.hidden = true;
+      area.querySelector("[data-restart-quiz]").addEventListener("click", () => {
+        initTierQuiz(tier);
+        renderTierQuiz(tier);
+        area.querySelector(".quiz-option").focus();
+      });
       return;
     }
 
+    nextBtn.hidden = false;
+    nextBtn.disabled = true;
+    document.getElementById("answered-" + tier).textContent = state.answered;
+    document.getElementById("correct-" + tier).textContent = state.correct;
     const qIdx = state.indices[state.current];
     const q = quizzes[qIdx];
     const diff = q.difficulty;
@@ -506,32 +635,31 @@ document.addEventListener("DOMContentLoaded", () => {
         <h3>${q.title} ${diffTag}</h3>
         <div class="quiz-scenario">${q.scenario}</div>
         <div class="quiz-options">
-          ${q.options.map((opt, i) => `<div class="quiz-option" data-index="${i}">${opt}</div>`).join("")}
+          ${q.options.map((opt, i) => `<button class="quiz-option" type="button" data-index="${i}">${opt}</button>`).join("")}
         </div>
-        <div class="quiz-explanation" id="quiz-explain-${tier}">${q.explanation}</div>
+        <div class="quiz-explanation" id="quiz-explain-${tier}" tabindex="-1">${q.explanation}</div>
       </div>`;
 
-    if (typeof transformTiles === 'function') transformTiles();
+    transformTiles(area);
 
-    let answered = false;
     area.querySelectorAll(".quiz-option").forEach(opt => {
       opt.addEventListener("click", () => {
-        if (answered) return;
-        answered = true;
         state.answered++;
         const idx = parseInt(opt.dataset.index, 10);
         const isCorrect = idx === q.correct;
         if (isCorrect) state.correct++;
 
         area.querySelectorAll(".quiz-option").forEach((o, i) => {
+          o.disabled = true;
           if (i === q.correct) o.classList.add("correct");
           if (i === idx && !isCorrect) o.classList.add("wrong", "selected");
         });
-        document.getElementById("quiz-explain-" + tier).classList.add("show");
-        const answeredEl = document.getElementById("answered-" + tier);
-        const correctEl = document.getElementById("correct-" + tier);
-        if (answeredEl) answeredEl.textContent = state.answered;
-        if (correctEl) correctEl.textContent = state.correct;
+        const explanation = document.getElementById("quiz-explain-" + tier);
+        explanation.classList.add("show");
+        explanation.focus({ preventScroll: true });
+        nextBtn.disabled = false;
+        document.getElementById("answered-" + tier).textContent = state.answered;
+        document.getElementById("correct-" + tier).textContent = state.correct;
       });
     });
   }
@@ -542,21 +670,23 @@ document.addEventListener("DOMContentLoaded", () => {
       tierQuizState[tier].current++;
       renderTierQuiz(tier);
       const area = document.getElementById("practice-area-" + tier);
-      if (area) area.scrollIntoView({ behavior: "smooth", block: "start" });
+      area.querySelector("h2, h3").setAttribute("tabindex", "-1");
+      area.querySelector("h2, h3").focus({ preventScroll: true });
+      area.scrollIntoView();
     });
   });
 
   Object.keys(tierQuizConfig).forEach(t => renderTierQuiz(t));
 
   /* ===================== Graphical Tile Transform ===================== */
-  function transformTiles() {
+  function transformTiles(root = document) {
     var NUM = {'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
     var SUIT = {'万':'Man','筒':'Pin','条':'Sou'};
     var WIND = {'东':'Ton','南':'Nan','西':'Shaa','北':'Pei','中':'Chun','发':'Hatsu','白':'Haku'};
     function img(file, alt) {
       return '<img src="tiles/' + file + '.svg" alt="' + alt + '" draggable="false">';
     }
-    document.querySelectorAll('.hand-tile:not([data-t]),.tile:not([data-t])').forEach(function(el) {
+    root.querySelectorAll('.hand-tile:not([data-t]),.tile:not([data-t])').forEach(function(el) {
       var raw = el.textContent.trim();
       if (!raw) return;
       var html = null;
@@ -591,6 +721,13 @@ document.addEventListener("DOMContentLoaded", () => {
   transformTiles();
 
   /* ===================== Table Column Highlight ===================== */
+  document.querySelectorAll(".prob-table").forEach(table => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "table-scroll";
+    table.before(wrapper);
+    wrapper.append(table);
+  });
+
   document.querySelectorAll(".has-hover").forEach(hoverTable => {
     const cols = hoverTable.querySelectorAll("col");
     const ths = hoverTable.querySelectorAll("thead th");
@@ -638,31 +775,36 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     html += '</ul>';
     sidebar.innerHTML = html;
-
-    sidebar.querySelectorAll('.sidebar-link').forEach(link => {
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        const target = document.getElementById(link.dataset.target);
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    });
     updateScrollSpy();
+  }
+
+  function guideTopOffset() {
+    const navBar = document.querySelector('.tier-content.active .tab-nav-bar');
+    return document.querySelector('.site-header').offsetHeight + (navBar?.offsetHeight || 0) + 13;
+  }
+
+  function updateGuideOffset() {
+    document.documentElement.style.setProperty('--guide-scroll-offset', `${guideTopOffset()}px`);
+    document.querySelectorAll('.tier-content.active .tab-content.active .table-scroll').forEach(wrapper => {
+      const scrolls = wrapper.scrollWidth > wrapper.clientWidth;
+      wrapper.tabIndex = scrolls ? 0 : -1;
+      if (scrolls) wrapper.setAttribute('aria-label', '可横向滚动的表格');
+      else wrapper.removeAttribute('aria-label');
+    });
   }
 
   function updateScrollSpy() {
     const activeTier = document.querySelector('.tier-content.active');
-    if (!activeTier) return;
+    if (!activeTier || activeTier.closest('[hidden]')) return;
     const links = activeTier.querySelectorAll('.sidebar-link');
     if (links.length === 0) return;
 
-    const navBar = activeTier.querySelector('.tab-nav-bar');
-    const offset = (navBar ? navBar.offsetHeight : 0) + 80;
-    const scrollPos = window.scrollY + offset;
+    const offset = guideTopOffset();
 
     let activeLink = null;
     links.forEach(link => {
       const target = document.getElementById(link.dataset.target);
-      if (target && target.offsetTop <= scrollPos) activeLink = link;
+      if (target && target.getBoundingClientRect().top <= offset + 2) activeLink = link;
     });
 
     links.forEach(l => l.classList.remove('active'));
@@ -677,7 +819,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  buildSidebar();
+  window.addEventListener('resize', updateGuideOffset);
 
   /* ===================== Stats Panel ===================== */
   const statsOverlay = document.getElementById("stats-overlay");
@@ -732,23 +874,67 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  if (location.search.includes("stats")) {
+  if (new URLSearchParams(location.search).has("stats")) {
     if (adminRow) adminRow.style.display = "block";
     openStats();
   }
 
-  /* ===================== Hash-based Route Restore ===================== */
-  function restoreFromHash() {
-    const h = location.hash.replace("#", "");
-    if (!h) return;
-    const [tier, tab] = h.split("/");
-    if (tier && TIER_LABELS[tier]) {
-      activateTier(tier, false);
-      if (tab && TAB_LABELS[tab]) {
-        activateTab(tab, tier, false);
+  /* ===================== Home and Guide Routes ===================== */
+  const homeView = document.getElementById("home-view");
+  const guideView = document.getElementById("guide-view");
+  const quickRules = document.getElementById("rules");
+  const practiceOnly = homeView.querySelectorAll("#practice, [data-practice-only]");
+  const rulesOnly = quickRules.querySelectorAll("[data-rules-only]");
+  const learnStart = document.getElementById("learn-start");
+  const navLinks = document.querySelectorAll(".site-nav [data-view]");
+  const tierByPrefix = { b: "beginner", i: "intermediate", m: "master" };
+
+  function restoreFromHash(moveFocus) {
+    const route = location.hash.slice(1);
+    const [section, detail] = route.split("/");
+    const cardRoute = route.match(/^nav-(([bim])-[a-z]+)-\d+$/);
+    const tierId = cardRoute ? tierByPrefix[cardRoute[2]] : section;
+    const isChapter = Object.keys(TIER_LABELS).includes(tierId);
+    const page = isChapter || section === "learn" ? "learn" : section === "rules" ? "rules" : "practice";
+    const rulesOpen = page === "rules";
+    homeView.hidden = page === "learn";
+    guideView.hidden = page !== "learn";
+    homeView.classList.toggle("rules-open", rulesOpen);
+    practiceOnly.forEach(el => { el.hidden = rulesOpen; });
+    rulesOnly.forEach(el => { el.hidden = !rulesOpen; });
+    quickRules.setAttribute("aria-labelledby", rulesOpen ? "rules-view-title" : "rules-title");
+    learnStart.hidden = section !== "learn";
+    navLinks.forEach(link => {
+      if (link.dataset.view === page) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+
+    if (page === "learn") {
+      const tier = document.getElementById(`tier-${isChapter ? tierId : "beginner"}`);
+      activateChapter(tier, cardRoute ? cardRoute[1] : isChapter ? detail : "b-flow");
+      const card = cardRoute && document.getElementById(route);
+      const heading = isChapter ? (card || tier.querySelector(".tab-content.active")).querySelector("h2") : document.getElementById("learn");
+      if (moveFocus && heading) {
+        heading.setAttribute("tabindex", "-1");
+        heading.focus({ preventScroll: true });
       }
+      if (card) card.scrollIntoView();
+      else window.scrollTo(0, 0);
+    } else if (page === "rules") {
+      if (moveFocus) document.getElementById("rules-view-title").focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    } else if (section === "challenge" && packIds.includes(detail)) {
+      if (detail !== challengeState.packId) {
+        challengeState = { packId: detail, index: 0, correct: 0 };
+        renderChallenge();
+      }
+      challenge.scrollIntoView();
+      if (moveFocus) showChallengeStep();
+    } else if (moveFocus) {
+      window.scrollTo(0, 0);
     }
   }
-  restoreFromHash();
-  window.addEventListener("hashchange", restoreFromHash);
+
+  restoreFromHash(false);
+  window.addEventListener("hashchange", () => restoreFromHash(true));
 });

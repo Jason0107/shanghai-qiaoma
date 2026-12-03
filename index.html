@@ -3,28 +3,112 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="上海敲麻入门到进阶教程：学习敲牌、花数与番型、出牌效率、防守读牌、计分和实战测验。">
-  <meta name="theme-color" content="#8b1e2d">
+  <meta name="description" content="先玩一手，再看打法。做三道上海敲麻实战题，速查敲牌规则、胡牌门槛和番型计分。">
+  <meta name="theme-color" content="#f7f2e8">
   <meta name="robots" content="index, follow">
   <title>上海敲麻 · 全阶宝典</title>
   <link rel="canonical" href="https://shanghai-qiaoma.pages.dev/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=10">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="上海敲麻 · 全阶宝典">
   <meta property="og:title" content="上海敲麻 · 全阶宝典">
-  <meta property="og:description" content="从零学习上海敲麻：规则、计分、攻防、读牌与分级实战测验。">
+  <meta property="og:description" content="三道上海敲麻实战题，看看你会怎么打。附敲牌、胡牌和计分速查。">
   <meta property="og:url" content="https://shanghai-qiaoma.pages.dev/">
 </head>
 <body>
   <div id="app">
-    <header class="hero">
-      <h1>🀄 上海敲麻 · 全阶宝典</h1>
-      <p class="subtitle">从入门到大师的完整进阶指南</p>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="site-brand" href="#practice"><span aria-hidden="true">敲</span>上海敲麻</a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="#practice" data-view="practice" aria-current="page">练一手</a>
+          <a href="#rules" data-view="rules">查桌规</a>
+          <a href="#learn" data-view="learn">学打法</a>
+        </nav>
+      </div>
     </header>
 
-    <nav class="tier-nav">
+    <main id="home-view" class="home-layout">
+      <div id="practice" class="practice-table">
+        <div class="practice-intro">
+          <h1>先玩一手，<br>再看打法。</h1>
+          <p>三道实战题，看看你会怎么打。</p>
+          <div class="practice-intro-actions">
+            <a class="practice-learn" href="#learn">学打法 <span aria-hidden="true">→</span></a>
+            <div class="practice-tiles" aria-hidden="true">
+              <span><img src="tiles/Man3.svg" width="300" height="420" alt=""></span>
+              <span><img src="tiles/Man4.svg" width="300" height="420" alt=""></span>
+              <span><img src="tiles/Man5.svg" width="300" height="420" alt=""></span>
+            </div>
+          </div>
+        </div>
+        <section id="challenge" class="challenge" aria-labelledby="challenge-label">
+          <div class="challenge-header">
+            <h2 id="challenge-label">三题挑战</h2>
+            <p id="challenge-progress" class="challenge-progress" aria-live="polite"></p>
+          </div>
+          <div id="challenge-steps" class="challenge-steps" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div id="challenge-body"></div>
+          <noscript><p>开启 JavaScript 后即可答题。</p></noscript>
+        </section>
+      </div>
+
+      <section id="rules" class="quick-rules" aria-labelledby="rules-title">
+        <div class="quick-rules-header">
+          <h2 id="rules-title" data-practice-only>上桌速查</h2>
+          <h1 id="rules-view-title" tabindex="-1" data-rules-only hidden>查桌规</h1>
+          <a href="#rules" data-practice-only>查看桌规 <span aria-hidden="true">→</span></a>
+          <a href="#beginner/b-tiles" data-rules-only hidden>完整桌规 <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="quick-rules-grid">
+          <a class="quick-rule" href="#beginner/b-rules">
+            <h3>什么时候能敲？</h3>
+            <p><strong>听牌后，轮到自己时敲。</strong> 敲后手牌锁定，通常摸啥打啥，有胡必胡。</p>
+            <span class="rule-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="quick-rule" href="#beginner/b-scoring">
+            <h3>几花能胡？</h3>
+            <p><strong>一花只自摸，两花可点炮或抢杠。</strong> 普通胡牌先敲，固定底分不算起胡花数。</p>
+            <span class="rule-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="quick-rule" href="#nav-b-scoring-2">
+            <h3>怎么计分？</h3>
+            <p><strong>单份分值 = 结算花数 × 2<sup>番数</sup>。</strong> 点炮付一份，自摸三家各付一份。</p>
+            <span class="rule-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <p class="quick-rules-note" data-practice-only>以上按本站桌规。辣子、包牌和敲后上杠，开局前先约好。</p>
+        <div class="quick-rules-grid rules-extra" data-rules-only hidden>
+          <a class="quick-rule" href="#beginner/b-actions">
+            <h3>谁的牌能吃、碰、杠？</h3>
+            <p>吃只接上家。碰或明杠可以用任一家打出的牌，杠完要补一张。</p>
+            <span class="rule-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="quick-rule" href="#beginner/b-scoring">
+            <h3>一炮多响怎么付？</h3>
+            <p>按本站桌规，放炮者向每位合法胡牌者各付一份，分值按各自的牌型算。</p>
+            <span class="rule-arrow" aria-hidden="true">→</span>
+          </a>
+          <div class="quick-rule rules-agreement">
+            <h3>开局先约好</h3>
+            <p>说清辣子上限、包牌、敲后能否上杠，以及天胡、八花齐的处理方式。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <main id="guide-view" hidden>
+    <div class="guide-heading">
+      <h1 id="learn" tabindex="-1">学打法</h1>
+      <nav id="learn-start" class="learn-start" aria-label="打法快捷入口" hidden>
+        <a href="#beginner/b-flow"><strong>刚入门</strong><span>看一局怎么打</span><span class="rule-arrow" aria-hidden="true">→</span></a>
+        <a href="#beginner/b-discard"><strong>练出牌</strong><span>先打哪张、留哪张</span><span class="rule-arrow" aria-hidden="true">→</span></a>
+        <a href="#intermediate/i-defense"><strong>练防守</strong><span>有人敲了怎么守</span><span class="rule-arrow" aria-hidden="true">→</span></a>
+      </nav>
+    </div>
+    <nav class="tier-nav" aria-label="打法分级">
       <button type="button" class="tier-btn active" data-tier="beginner">入门篇</button>
       <button type="button" class="tier-btn" data-tier="intermediate">进阶篇</button>
       <button type="button" class="tier-btn" data-tier="master">大师篇</button>
@@ -44,15 +128,15 @@
       </div>
       <div class="layout-wrapper">
         <aside class="sidebar"></aside>
-        <main class="container">
+        <div class="container">
       <section id="tab-b-tiles" class="tab-content active">
         <div class="card callout">
           <h2>先确认规则口径</h2>
           <p>上海敲麻没有覆盖所有牌友圈的唯一桌规。本教程采用你们实际使用的口径：<strong>144 张、无百搭、中发白按花处理、不打七对、听牌后先敲再胡、敲后有胡必胡</strong>；番型按本站表格累计。</p>
           <p><strong>胡牌门槛：</strong>只有 1 花时只能自摸；达到 2 花，才可以胡别人打出的牌或抢杠胡。这里的两花<strong>不包括固定底分</strong>；底分只在最后结算时计入。</p>
           <p><strong>辣子：</strong>有些资料也写作“勒子”或“喇子”，指本局约定的结算上限，并不是固定分数。你们每次和不同的人打可以临时定，开局先说清“多少花/多少分算辣子”以及特殊牌型怎样结算。</p>
-          <p><strong>无花果：</strong>没有摸到实体花牌或中发白时，按 10 花计算。<strong>一炮多响：</strong>允许多人同时胡同一张牌，放炮者分别向每位合法胡牌者付款，各自按各自牌型结算。</p>
-          <p>其他仍建议开局确认：<strong>荒番/开宝、包牌和敲后上杠</strong>。这些项目在不同平台和牌友圈可能不同。</p>
+          <p><strong>无花果：</strong>胡牌时除固定底花外，花牌、风刻和杠等均未贡献花数，结算按 10 花（含底花）。<strong>一炮多响：</strong>放炮者分别向每位合法胡牌者付一份，各按自己的牌型结算。</p>
+          <p>开局确认<strong>荒番/开宝、包牌、敲后上杠</strong>，以及<strong>天胡、八花齐能否免敲</strong>。这些项目随桌规而定。</p>
           <p class="card-desc">参考资料：<a href="https://www.17dp.com/down/gamelist/id/207" target="_blank" rel="noopener noreferrer">弈棋耍大牌·上海敲麻规则</a>、<a href="https://m.tcy365.com/news/d25048.html" target="_blank" rel="noopener noreferrer">同城游·上海敲麻规则说明</a>。本站策略部分是决策框架，不把经验判断伪装成固定概率。</p>
         </div>
         <div class="card">
@@ -82,7 +166,7 @@
       <section id="tab-b-winning" class="tab-content">
         <div class="card">
           <h2>胡牌的基本条件</h2>
-          <p>标准胡牌型：<strong>4组面子 + 1对将头 = 14张</strong></p>
+          <p>标准胡牌型为<strong>4 组面子 + 1 对将头</strong>。没有杠时共 14 张，杠子用 4 张牌算 1 组面子。</p>
           <ul>
             <li><strong>顺子</strong>：三张同花色连续数牌，如 <span class="tile tiao">二条</span><span class="tile tiao">三条</span><span class="tile tiao">四条</span></li>
             <li><strong>刻子</strong>：三张完全相同的牌</li>
@@ -103,7 +187,7 @@
             <span class="hand-tile zi">东</span><span class="hand-tile zi">东</span>
           </div>
           <p>3组顺子 + 1组刻子 + 1对将头 = 胡牌！</p>
-          <div class="tip-box danger"><strong>上海敲麻特别提醒：</strong>听牌后必须宣布<strong>「敲」</strong>才能胡牌。没敲过即使摸到能胡的牌也不能胡！</div>
+          <div class="tip-box danger"><strong>普通胡牌先敲：</strong>听牌后要宣布<strong>「敲」</strong>才有胡牌资格。天胡、八花齐等特殊牌型按开局约定处理。</div>
         </div>
       </section>
       <section id="tab-b-actions" class="tab-content">
@@ -157,7 +241,7 @@
           <ul>
             <li><strong>必须敲了才能胡</strong>：听牌后须在自己回合宣布「敲」，之后才有资格胡牌。</li>
             <li><strong>敲不亮牌</strong>：只表示「我听了」，不必告诉别人听哪几张。</li>
-            <li><strong>敲后锁定</strong>：敲后只能「摸啥打啥」——摸到能胡就胡，否则打出摸到的那张。</li>
+            <li><strong>敲后锁定</strong>：有胡必胡，否则通常打出摸到的那张。能否在听口不变时上杠或暗杠，按开局约定处理。</li>
             <li><strong>敲是公开信息</strong>：所有人都知道谁敲了，可据此防守；但具体听口仍隐藏。</li>
           </ul>
           <div class="tip-box"><strong>代价：</strong>敲后失去主动调整手牌与防守的能力，因此「该不该敲」是进阶核心课题。</div>
@@ -211,7 +295,7 @@
         </div>
         <div class="card">
           <h2>计分速查表</h2>
-          <p class="card-desc">番数决定倍数，花数决定底分。达到两花才可点炮胡：赢家收 1 份基础分；自摸：三家各付 1 份。</p>
+          <p class="card-desc">单份分值等于结算花数乘以 2 的番数次方。点炮者付 1 份，自摸时三家各付 1 份，抢杠时被抢杠者付 3 份。</p>
           <table class="prob-table">
             <thead>
               <tr>
@@ -247,7 +331,7 @@
                 <td>80分</td>
               </tr>
               <tr>
-                <td>风一色（全东南西北）/ 天胡</td>
+                <td>风一色（全东南西北）/ 天胡 / 八花齐</td>
                 <td>辣子</td>
                 <td>本局约定上限</td>
                 <td>按开局约定</td>
@@ -255,7 +339,7 @@
             </tbody>
           </table>
           <div class="tip-box" style="margin-top: 1rem;">
-            <strong>叠加与辣子：</strong>番型可叠加（如门清+混一色=2番），自摸由三家各付一份；计算结果达到本局约定上限后，按辣子结算。辣子数值每桌临时约定，本站不写死。
+            <strong>叠加与辣子：</strong>不同番型可叠加（如门清加混一色为 2 番）。混碰已含混一色和碰碰胡的番，清碰同理。达到本局约定上限后，按辣子结算。
           </div>
         </div>
         <div class="card">
@@ -307,13 +391,13 @@
               </tr>
               <tr>
                 <td>无花果</td>
-                <td>直接计 10 花</td>
-                <td>胡牌时没有摸到实体花牌或中发白；本站已确认按 10 花算</td>
+                <td>结算计 10 花（含底花）</td>
+                <td>除固定底花外没有任何可计的花，含花牌、风刻和杠。只用于结算。</td>
               </tr>
               <tr>
                 <td>八花齐</td>
-                <td>直接胡牌（按辣子结算）</td>
-                <td>集齐全部 8 朵花牌；辣子数值以本局约定为准</td>
+                <td>按约定的辣子结算</td>
+                <td>集齐全部 8 张实体花牌；能否直接胡、是否须先敲，按开局约定</td>
               </tr>
             </tbody>
           </table>
@@ -354,7 +438,7 @@
           <div class="score-box">已答 <span id="answered-beginner">0</span> 题，正确 <span id="correct-beginner">0</span> 题</div>
         </div>
       </section>
-        </main>
+        </div>
       </div>
     </div>
     <div id="tier-intermediate" class="tier-content">
@@ -371,7 +455,7 @@
       </div>
       <div class="layout-wrapper">
         <aside class="sidebar"></aside>
-        <main class="container">
+        <div class="container">
       <section id="tab-i-building" class="tab-content">
         <div class="card">
           <h2>做牌方向选择</h2>
@@ -665,7 +749,7 @@
           </div>
           <p><strong>花色分布：</strong>万子 8 张 · 条子 2 张 · 筒子 1 张 · 风牌 2 张</p>
           <h4>🎯 方向：清一色万子（2番 = ×4）</h4>
-          <p>万子 8 张搭子极丰富（345、678 两面搭，89 边搭，1 万可组 123）。只需打掉 5 张非万子牌。</p>
+          <p>万子已有 345 和 678 两组顺子，也可看作 345、789 两组顺子加一万和六万。保留万子整理，优先替换其余 5 张。</p>
           <h4>📋 出牌顺序</h4>
           <ol>
             <li>打 <span class="tile feng">东</span> → <span class="tile feng">南</span>（风牌先走）</li>
@@ -699,7 +783,7 @@
           </div>
           <p><strong>花色分布：</strong>条子 5 张 · 风牌 5 张（东×2、西×2、北）· 万子 2 张 · 筒子 1 张</p>
           <h4>🎯 方向：条子混一色（1番 = ×2）</h4>
-          <p>条子 5 张有好搭子（23 两面、567 成顺），风牌两对（东、西可碰）。只需打 3 张杂牌。碰了东和西后还可能变<strong>混碰（2番）</strong>！</p>
+          <p>条子 5 张有好搭子（23 两面、567 成顺），风牌两对（东、西可碰）。优先替换 3 张杂牌。只有条子也能凑成刻子或杠子时，才考虑转<strong>混碰（2 番）</strong>。</p>
           <h4>📋 出牌顺序</h4>
           <ol>
             <li>打 <span class="tile wan">四万</span> → <span class="tile wan">八万</span>（非目标花色）</li>
@@ -731,7 +815,7 @@
             <span class="hand-tile zi">北</span>
             <span class="hand-tile zi">北</span>
           </div>
-          <p><strong>特征：</strong>五条已成刻子，另有 4 组对子（三万、七万、一筒、西、北）</p>
+          <p><strong>特征：</strong>五条已成刻子，另有 5 组对子（三万、七万、一筒、西、北）。</p>
           <h4>🎯 方向：碰碰胡（1番 = ×2）</h4>
           <p>全是对子/刻子没有顺子搭子，天然碰碰胡。目标：把对子碰成刻子，留一对做将。</p>
           <h4>📋 做牌策略</h4>
@@ -765,7 +849,7 @@
             <span class="hand-tile zi">北</span>
             <span class="hand-tile zi">西</span>
           </div>
-          <p><strong>特征：</strong>5 组两面搭子（34万、89万、23条、67条、45筒），花色均匀</p>
+          <p><strong>特征：</strong>4 组两面搭子（34 万、23 条、67 条、45 筒），另有 89 万边搭，只进 7 万。</p>
           <h4>🎯 方向：门清（1番 = ×2）</h4>
           <p>搭子丰富且连接性极好，但花色分散做不了清/混一色。全程不吃不碰，靠自摸组牌。</p>
           <h4>📋 出牌顺序</h4>
@@ -774,7 +858,7 @@
             <li>之后手里全是好搭子，看摸牌进张确定听牌形状</li>
           </ol>
           <div class="tip-box">
-            <strong>门清最大优势：</strong>对手完全读不到你的牌（零副露）。敲牌时防守压力给满。门清 + 自摸 = 1番 × 3 倍，收益可观。
+            <strong>门清的优势：</strong>没有吃碰明杠给对手看，仍可从牌河推断方向。门清加 1 番，自摸时三家各付一份。
           </div>
         </div>
 
@@ -785,6 +869,7 @@
             <span class="hand-tile wan">六万</span>
             <span class="hand-tile wan">九万</span>
             <div class="hand-spacer"></div>
+            <span class="hand-tile tiao">一条</span>
             <span class="hand-tile tiao">四条</span>
             <span class="hand-tile tiao">八条</span>
             <div class="hand-spacer"></div>
@@ -1273,7 +1358,7 @@
             <tbody>
               <tr>
                 <td><strong>你已敲</strong></td>
-                <td><span class="strat-tag strat-attack">全力进攻</span><br><small>等自摸或吃牌胡</small></td>
+                <td><span class="strat-tag strat-balance">等牌即可</span><br><small>等自摸，达到两花也可点炮胡</small></td>
                 <td><span class="strat-tag strat-attack">积极进攻</span><br><small>敲后锁定，安心等牌</small></td>
                 <td><span class="strat-tag strat-balance">等牌即可</span><br><small>敲后摸啥打啥，无法主动防守</small></td>
                 <td><span class="strat-tag strat-balance">等牌即可</span><br><small>摸啥打啥，看运气</small></td>
@@ -2252,7 +2337,7 @@
           <div class="score-box">已答 <span id="answered-intermediate">0</span> 题，正确 <span id="correct-intermediate">0</span> 题</div>
         </div>
       </section>
-        </main>
+        </div>
       </div>
     </div>
     <div id="tier-master" class="tier-content">
@@ -2271,7 +2356,7 @@
       </div>
       <div class="layout-wrapper">
         <aside class="sidebar"></aside>
-        <main class="container">
+        <div class="container">
       <section id="tab-m-ev" class="tab-content">
         <div class="card callout">
           <h2>EV 决策框架</h2>
@@ -2279,12 +2364,12 @@
         </div>
         <div class="card">
           <h2>数值化直觉：一例</h2>
-          <p>假设你估算本局若胡牌：<strong>花数 8</strong>、<strong>混一色 1 番</strong>，则基础分 = 8 × 2¹ = <strong>16</strong>。</p>
+          <p>假设你胡牌时结算为 <strong>8 花、混一色 1 番</strong>，你的单份分值是 8 × 2¹ = <strong>16</strong>。</p>
           <ul>
-            <li><strong>自摸</strong>：三家各付一份 → 你总收入 ≈ 16 × 3 = <strong>48</strong>。</li>
-            <li><strong>点炮</strong>（你放炮赔一家）：通常付 <strong>一份</strong> 基础分 → 损失 16（若抢杠等规则另论）。</li>
+            <li><strong>你自摸：</strong>三家各付 16 分，你收 <strong>48 分</strong>。</li>
+            <li><strong>你放炮：</strong>按胡家自己的花和番付款。若对方为 6 花、1 番，你付 <strong>12 分</strong>。</li>
           </ul>
-          <p>设你有可靠牌谱模型估出的放炮概率为 <strong>p</strong>，那么这张牌的期望损失约为 <strong>p × 16</strong>。没有模型时不要硬猜 p 的小数点，而应比较候选牌的副露方向、连接性、已知张数和敲后摸切证据——EV 思维是比较<strong>「进攻增量」</strong>与<strong>「风险×赔付」</strong>，不是制造伪精确数字。</p>
+          <p>在这个赔付固定为 12 分的示例里，若向该家放炮的概率为 <strong>p</strong>，对应的期望损失是 <strong>p × 12</strong>。多家有机会胡时，分别计算后相加。实战缺少可靠概率时，可用副露方向、已知张数和敲后摸切来比较候选牌。</p>
         </div>
         <div class="card">
           <h2>听口宽度 × 场面风险</h2>
@@ -2676,13 +2761,13 @@
           <div class="hand-display">
             <span class="hand-tile tong">二筒</span><span class="hand-tile tong">三筒</span><span class="hand-tile tong">五筒</span><span class="hand-tile tong">六筒</span><span class="hand-tile tong">八筒</span><span class="hand-tile tong">九筒</span>
             <div class="hand-spacer"></div>
-            <span class="hand-tile zi">东</span><span class="hand-tile zi">东</span>
+            <span class="hand-tile zi">东</span><span class="hand-tile zi">东</span><span class="hand-tile zi">南</span>
             <div class="hand-spacer"></div>
             <span class="hand-tile wan">四万</span><span class="hand-tile wan">七万</span>
             <div class="hand-spacer"></div>
             <span class="hand-tile tiao">一条</span><span class="hand-tile tiao">六条</span>
           </div>
-          <p>筒子 6 张 + 东对子 → 明确混一色。万条为清理对象。</p>
+          <p>筒子 6 张加东对子，可以考虑混一色。优先替换孤张万子和条子。</p>
         </div>
         <div class="card">
           <h2>节点 A（约第 3 巡）：清杂优先</h2>
@@ -2694,7 +2779,7 @@
         </div>
         <div class="card">
           <h2>节点 B（约第 7 巡）：有人碰筒</h2>
-          <div class="tip-box">对家碰 <span class="tile tong">六筒</span> → 六筒剩余张数下降，你听口若依赖六筒需早改；此处转而强化 235 筒与 89 筒两侧搭子。</div>
+          <div class="tip-box">对家碰 <span class="tile tong">六筒</span>，你手里这张就是最后一张。手里的六筒仍能组成顺子，后来若要等新六筒成对或成刻，就该换个听口。</div>
         </div>
         <div class="card">
           <h2>节点 C（约第 11 巡）：碰东</h2>
@@ -2732,11 +2817,11 @@
           <div class="score-box">已答 <span id="answered-master">0</span> 题，正确 <span id="correct-master">0</span> 题</div>
         </div>
       </section>
-        </main>
+        </div>
       </div>
     </div>
+    </main>
     <footer>
-      <p>🀄 上海敲麻全阶宝典 · 入门→进阶→大师 · 祝你少点炮，多自摸！</p>
       <p class="footer-meta">作者：<strong>若川</strong> · 学习&amp;交流（微信）：<strong>406192321</strong></p>
       <p class="footer-admin" style="display:none">
         访问量：<span id="busuanzi_value_site_pv">-</span> ·
@@ -2758,6 +2843,6 @@
   </div>
 
   <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
