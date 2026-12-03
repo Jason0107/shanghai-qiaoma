@@ -923,6 +923,9 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (page === "rules") {
       if (moveFocus) document.getElementById("rules-view-title").focus({ preventScroll: true });
       window.scrollTo(0, 0);
+    } else if (section === "learn-preview") {
+      if (moveFocus) document.getElementById("learn-preview-title").focus({ preventScroll: true });
+      document.getElementById("learn-preview").scrollIntoView();
     } else if (section === "challenge" && packIds.includes(detail)) {
       if (detail !== challengeState.packId) {
         challengeState = { packId: detail, index: 0, correct: 0 };

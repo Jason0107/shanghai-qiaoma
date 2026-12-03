@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="先玩一手，再看打法。做三道上海敲麻实战题，速查敲牌规则、胡牌门槛和番型计分。">
+  <meta name="description" content="先玩一手，再看打法。看懂上海敲麻的一局流程、出牌取舍和敲后防守，还能做三题挑战、速查桌规。">
   <meta name="theme-color" content="#f7f2e8">
   <meta name="robots" content="index, follow">
   <title>上海敲麻 · 全阶宝典</title>
   <link rel="canonical" href="https://shanghai-qiaoma.pages.dev/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="上海敲麻 · 全阶宝典">
   <meta property="og:title" content="上海敲麻 · 全阶宝典">
-  <meta property="og:description" content="三道上海敲麻实战题，看看你会怎么打。附敲牌、胡牌和计分速查。">
+  <meta property="og:description" content="做三道上海敲麻实战题，再看一局流程、出牌取舍和敲后防守。附桌规速查。">
   <meta property="og:url" content="https://shanghai-qiaoma.pages.dev/">
 </head>
 <body>
@@ -55,8 +55,43 @@
         </section>
       </div>
 
+      <section id="learn-preview" class="home-learning" aria-labelledby="learn-preview-title" data-practice-only>
+        <div class="home-section-header">
+          <h2 id="learn-preview-title" tabindex="-1">学打法</h2>
+          <a href="#learn">全部打法 <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="lesson-previews">
+          <a class="lesson-preview" href="#beginner/b-flow">
+            <h3>一局怎么打？</h3>
+            <div class="lesson-example lesson-flow">
+              <span>摸牌</span><span aria-hidden="true">→</span><span>出牌</span><span aria-hidden="true">→</span><span>敲牌</span><span aria-hidden="true">→</span><span>胡牌</span>
+            </div>
+            <p>听牌后轮到自己时敲，敲后有胡必胡。</p>
+            <span class="rule-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="lesson-preview lesson-preview-with-tiles" href="#beginner/b-discard">
+            <h3>开局先打哪张？</h3>
+            <div class="lesson-example lesson-tiles">
+              <img src="tiles/Ton.svg" width="25" height="35" alt="东风">
+              <img src="tiles/Man5.svg" width="25" height="35" alt="五万">
+              <img src="tiles/Sou1.svg" width="25" height="35" alt="一条">
+            </div>
+            <p>开局没人敲，这三张都是孤张时，通常先打东风，留着容易接牌的五万。</p>
+            <span class="rule-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="lesson-preview lesson-preview-with-tiles" href="#intermediate/i-defense">
+            <h3>有人敲了怎么守？</h3>
+            <div class="lesson-example lesson-tiles">
+              <img src="tiles/Sou9.svg" width="25" height="35" alt="九条"><span>敲家刚摸切</span>
+            </div>
+            <p>九条对这位敲家有安全依据。其他敲家要分别核对。</p>
+            <span class="rule-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
       <section id="rules" class="quick-rules" aria-labelledby="rules-title">
-        <div class="quick-rules-header">
+        <div class="home-section-header">
           <h2 id="rules-title" data-practice-only>上桌速查</h2>
           <h1 id="rules-view-title" tabindex="-1" data-rules-only hidden>查桌规</h1>
           <a href="#rules" data-practice-only>查看桌规 <span aria-hidden="true">→</span></a>
@@ -2843,6 +2878,6 @@
   </div>
 
   <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>
